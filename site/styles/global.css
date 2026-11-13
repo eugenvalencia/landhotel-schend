@@ -383,25 +383,44 @@
      kurz, dann Wort-Pause). 1 Einheit ≈ 120 ms, voller Zyklus ≈ 4,1 s.
      OFF-Stops = Pausen, ON-Stops = der Glint je Dit/Dah.
      (Eugen 2026-06-06: im SOS-Morse-Takt funkeln.) */
+  /* 13.11.2026: Takt und Stopps unverändert. Statt filter zu animieren (malt
+     jedes Bild neu, Lighthouse »nicht zusammengesetzte Animation«) liegen zwei
+     Lagen übereinander: »aus« mit dem schwachen, »an« mit dem vollen Schein.
+     Animiert werden nur noch transform (Hülle) und opacity (An-Lage). */
   @keyframes conexa-diamond-pulse {
     0%, 2.9%, 5.5%, 8.8%, 11.4%, 14.7%, 23.1%, 32.8%, 34.9%, 44.5%, 46.7%, 56.3%, 64.3%, 68%, 70.2%, 73.9%, 76.1%, 79.8%, 100% {
-      filter: drop-shadow(0 0 1px rgba(255,255,255,0.25));
-      opacity: 0.3;
       transform: scale(1);
     }
     0.4%, 2.5%, 5.9%, 8.4%, 11.8%, 14.3%, 23.5%, 32.4%, 35.3%, 44.1%, 47.1%, 55.9%, 64.7%, 67.6%, 70.6%, 73.5%, 76.5%, 79.4% {
-      filter: drop-shadow(0 0 7px rgba(214,184,122,0.95)) drop-shadow(0 0 16px rgba(255,255,255,0.6)) brightness(1.6);
-      opacity: 1;
       transform: scale(1.18);
+    }
+  }
+  @keyframes conexa-diamond-an {
+    0%, 2.9%, 5.5%, 8.8%, 11.4%, 14.7%, 23.1%, 32.8%, 34.9%, 44.5%, 46.7%, 56.3%, 64.3%, 68%, 70.2%, 73.9%, 76.1%, 79.8%, 100% {
+      opacity: 0;
+    }
+    0.4%, 2.5%, 5.9%, 8.4%, 11.8%, 14.3%, 23.5%, 32.4%, 35.3%, 44.1%, 47.1%, 55.9%, 64.7%, 67.6%, 70.6%, 73.5%, 76.5%, 79.4% {
+      opacity: 1;
     }
   }
   .conexa-diamond {
     animation: conexa-diamond-pulse 4.1s linear infinite;
     transform-origin: center;
-    will-change: transform, filter, opacity;
+    will-change: transform;
+  }
+  .conexa-diamond-aus {
+    filter: drop-shadow(0 0 1px rgba(255,255,255,0.25));
+    opacity: 0.3;
+  }
+  .conexa-diamond-an {
+    filter: drop-shadow(0 0 7px rgba(214,184,122,0.95)) drop-shadow(0 0 16px rgba(255,255,255,0.6)) brightness(1.6);
+    opacity: 0;
+    animation: conexa-diamond-an 4.1s linear infinite;
+    will-change: opacity;
   }
   @media (prefers-reduced-motion: reduce) {
-    .conexa-diamond { animation: none; opacity: 0.85; }
+    .conexa-diamond, .conexa-diamond-an { animation: none; }
+    .conexa-diamond-aus { opacity: 0.85; filter: none; }
   }
 
   /* Glow-Border — rotierender konischer Gradient als Button-Akzent.
@@ -431,10 +450,25 @@
      Der A11y-Schalter der Seite (html.a11y-reduced-motion) und
      prefers-reduced-motion stellen alles still.
      ------------------------------------------------------------------ */
+  /* Der atmende Schein (13.11.2026): box-shadow zu animieren malt das Band
+     samt 34 Kindern in jedem Bild neu. Jetzt trägt das Band den schwachen
+     Schein fest, eine Lage dahinter den vollen, und nur deren opacity atmet. */
   .weihnacht-glanz {
     position: relative;
     isolation: isolate;
+    box-shadow: 0 0 16px -5px rgba(232, 195, 122, 0.35);
+  }
+  .weihnacht-glanz::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 28px -2px rgba(232, 195, 122, 0.7);
+    opacity: 0;
     animation: weihnacht-atem 4.5s ease-in-out infinite;
+    will-change: opacity;
+    pointer-events: none;
+    z-index: -2; /* unter dem umlaufenden Licht (::before, -1) wie vorher der box-shadow */
   }
   .weihnacht-glanz::before {
     content: "";
@@ -460,8 +494,8 @@
     z-index: -1;
   }
   @keyframes weihnacht-atem {
-    0%, 100% { box-shadow: 0 0 16px -5px rgba(232, 195, 122, 0.35); }
-    50%      { box-shadow: 0 0 28px -2px rgba(232, 195, 122, 0.7); }
+    0%, 100% { opacity: 0; }
+    50%      { opacity: 1; }
   }
   /* Funken am Rand: Sterne, die nur kurz aufblitzen. Ein Funke ist knapp
      0,6 s zu sehen und die uebrigen 4,4 s gar nicht. Fuenf Stueck mit je
@@ -512,9 +546,24 @@
   .weihnacht-glocke-2 { animation-delay: 0.11s; }
   .weihnacht-glocke-3 { animation-delay: 0.22s; }
 
+  /* Dauer-Schmuck ruht bis nach dem ersten Anstrich (html.angemalt) und
+     außerhalb des Bildes (data-ruhe) — beides setzt das Layout-Skript. */
+  html.has-js:not(.angemalt) :is(.weihnacht-glanz, .conexa-diamond),
+  html.has-js:not(.angemalt) :is(.weihnacht-glanz, .conexa-diamond)::before,
+  html.has-js:not(.angemalt) :is(.weihnacht-glanz, .conexa-diamond)::after,
+  html.has-js:not(.angemalt) :is(.weihnacht-glanz, .conexa-diamond) *,
+  [data-ruhe],
+  [data-ruhe]::before,
+  [data-ruhe]::after,
+  [data-ruhe] * { animation-play-state: paused; }
+
+  html.a11y-reduced-motion .weihnacht-glanz { box-shadow: none; }
+
   @media (prefers-reduced-motion: reduce) {
+    .weihnacht-glanz { box-shadow: none; }
     .weihnacht-glanz,
     .weihnacht-glanz::before,
+    .weihnacht-glanz::after,
     .weihnacht-funke,
     .weihnacht-glocke { animation: none; }
     .weihnacht-glanz::before { opacity: 0.65; }

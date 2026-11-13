@@ -128,7 +128,13 @@ const year = new Date().getFullYear(); // build-time, landet statisch im HTML
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1.5 align-middle hover:text-secondary underline-offset-2 hover:underline transition-colors"
           >
-            <img src="/conexa-icon-white.svg" alt="" aria-hidden="true" width="16" height="16" class="conexa-diamond h-4 w-4 shrink-0" />
+            {/* Zwei Lagen statt animiertem filter (13.11.2026): Glanz-Lage blendet
+                nur per opacity über, die Hülle skaliert per transform — beides
+                läuft auf dem Grafikprozessor statt jedes Bild neu zu malen. */}
+            <span class="conexa-diamond relative h-4 w-4 shrink-0" aria-hidden="true" data-dauer-anim data-ruhe>
+              <img src="/conexa-icon-white.svg" alt="" width="16" height="16" class="conexa-diamond-aus absolute inset-0 h-4 w-4" />
+              <img src="/conexa-icon-white.svg" alt="" width="16" height="16" class="conexa-diamond-an absolute inset-0 h-4 w-4" />
+            </span>
             CONEXA DIGITAL
           </a>
         </p>
