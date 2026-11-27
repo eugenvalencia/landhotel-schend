@@ -221,21 +221,33 @@ const STORAGE_KEY = "schend_consent_v1";
      * als `padding-bottom`, sonst bleiben die Fußzeilen-Links am Seitenende
      * verdeckt — dort kann die Seite nicht weiter scrollen.
      */
-    function abstand() {
-      var h = el.hidden ? "" : el.offsetHeight + 32 + "px";
+    function abstand(hoehe) {
+      var h = el.hidden ? "" : (hoehe != null ? hoehe : el.offsetHeight) + 32 + "px";
       document.documentElement.style.scrollPaddingBottom = h;
       document.documentElement.style.paddingBottom = h;
       // Der schwebende Knopf »Anzeige & Komfort« ist fest und liegt unter dem Hinweis — solange nicht per Tab erreichbar.
       var hilfe = document.getElementById("a11y-toggle");
       if (hilfe) hilfe.inert = !el.hidden;
     }
-    window.addEventListener("resize", abstand);
+    // Höhe NICHT mitten im Laden lesen (13.11.2026): offsetHeight beim
+    // Einblenden (und beim resize, das Lighthouse beim Laden auslöst) erzwang
+    // das Layout der ganzen Seite (222 ms, »erzwungenes Neu-Layout« Zeile 899).
+    // Ein ResizeObserver meldet die Höhe aus dem ohnehin fälligen Layout —
+    // beim ersten Bild, bei jeder Breitenänderung und beim Ein-/Ausblenden.
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(function (eintraege) {
+        var b = eintraege[0].borderBoxSize;
+        abstand(b && b[0] ? Math.round(b[0].blockSize) : undefined);
+      }).observe(el);
+    } else {
+      window.addEventListener("resize", function () { abstand(); });
+    }
 
     function zeigeBanner() {
       el.dataset.state = "asking";
       el.querySelector('[data-role="state"]').hidden = true;
       el.hidden = false;
-      abstand();
+      if (!("ResizeObserver" in window)) abstand();
     }
 
     /** Einstellungen: zeigt die aktuelle Wahl, statt erneut zu fragen. */

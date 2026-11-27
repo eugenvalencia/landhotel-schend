@@ -84,6 +84,8 @@ const kanonischerPfad = (() => {
   return `${pfad}/${rest}`;
 })();
 const canonical = `${ORIGIN}${kanonischerPfad}`;
+// Sprach-Startseiten: "/", "/en/", "/fr/", "/nl/".
+const istStartseite = /^\/(en\/|fr\/|nl\/)?$/.test(kanonischerPfad);
 const ogImageAbs = ogImage.startsWith("http") ? ogImage : `${ORIGIN}${ogImage}`;
 const robots = noindex
   ? "noindex, nofollow"
@@ -137,9 +139,23 @@ const ogLocaleAlternates = localized
         // (weiches Scrollen) ODER nativem Scroll gespeist — nie direkt an
         // window-"scroll", denn das feuert Lenis nicht ([[lenis-no-native-scroll-event-gotcha]]).
         window.__scrollSubs = [];
+        // Erster Aufruf gesammelt NACH dem ersten Anstrich (13.11.2026): sofort
+        // aufgerufen las jeder Effekt Maße (scrollY, getBoundingClientRect,
+        // offsetHeight) und erzwang beim Laden ein Layout der ganzen Seite.
+        // Doppeltes rAF = Beginn des ZWEITEN Bildes: das erste ist dann gemalt
+        // und sein Layout liegt vor, Lesen kostet nichts mehr.
+        window.__nachAnstrich = function (f) {
+          requestAnimationFrame(function () { requestAnimationFrame(f); });
+        };
+        var neueSubs = [];
         window.__onScroll = function (cb) {
           window.__scrollSubs.push(cb);
-          try { cb(window.scrollY || 0); } catch (e) {}
+          if (neueSubs.push(cb) > 1) return;
+          window.__nachAnstrich(function () {
+            var y = window.scrollY || 0, liste = neueSubs;
+            neueSubs = [];
+            liste.forEach(function (f) { try { f(y); } catch (e) {} });
+          });
         };
         try {
           // Default = HELL (überall, Desktop+Mobil). Nur eine ausdrückliche
@@ -175,6 +191,16 @@ const ogLocaleAlternates = localized
         verzögert. Die .woff2 laden weiterhin einzeln und nur nach Bedarf
         (unicode-range). */}
     <link rel="preload" href="/fonts/inter-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2" as="font" type="font/woff2" crossorigin />
+    {/* Startseite (13.11.2026): Überschrift und Unterzeile im ersten Bild stehen
+        in Cormorant gerade + kursiv. Ohne Vorladen fand der Browser die beiden
+        Dateien erst beim Layout (kritische Kette 494 ms) und tauschte die
+        Schrift nach dem ersten Anstrich — die Unterzeile sprang. */}
+    {istStartseite && (
+      <>
+        <link rel="preload" href="/fonts/cormorantgaramond-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/cormorantgaramond-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo.woff2" as="font" type="font/woff2" crossorigin />
+      </>
+    )}
     <style is:inline set:html={FONTS_CSS}></style>
 
     <meta property="og:type" content={ogType} />
@@ -504,12 +530,26 @@ const ogLocaleAlternates = localized
           { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
         );
         reveals.forEach((el) => io.observe(el));
-        requestAnimationFrame(() => {
-          reveals.forEach((el) => {
-            if (el.getBoundingClientRect().top < window.innerHeight * 0.92) el.classList.add("in");
-          });
+        // Maße erst nach dem ersten Anstrich lesen — vorher erzwang das ein Layout.
+        (window as any).__nachAnstrich(() => {
+          const grenze = window.innerHeight * 0.92;
+          // Erst alle lesen, dann schreiben — abwechselnd erzwang jedes .in ein neues Layout.
+          Array.from(reveals)
+            .filter((el) => el.getBoundingClientRect().top < grenze)
+            .forEach((el) => el.classList.add("in"));
         });
       }
+
+      // 1b) Dauer-Schmuck (Weihnachtsband, Conexa-Zeichen) startet erst nach dem
+      //     ersten Anstrich und ruht außerhalb des Bildes (13.11.2026).
+      (window as any).__nachAnstrich(() => {
+        document.documentElement.classList.add("angemalt");
+        if (!hasIO) return;
+        const dio = new IntersectionObserver((entries) => {
+          entries.forEach((e) => e.target.toggleAttribute("data-ruhe", !e.isIntersecting));
+        });
+        document.querySelectorAll(".weihnacht-glanz, .conexa-diamond").forEach((el) => dio.observe(el));
+      });
 
       // 2) Timeline-Reveal — Linie zeichnet sich, Jahre faden gestaffelt, Gold-Funke wandert.
       const tls = document.querySelectorAll<HTMLElement>(".tl-reveal");
@@ -610,7 +650,8 @@ const ogLocaleAlternates = localized
           { passive: true },
         );
       }
-      emit(window.scrollY || 0);
+      // Kein sofortiges emit() mehr: __onScroll ruft jeden Effekt einmal nach
+      // dem ersten Anstrich selbst auf (siehe Kopf-Skript).
 
       // [data-parallax]-Elemente (falls genutzt) — sanfter Versatz, nur Desktop.
       const parallax = document.querySelectorAll<HTMLElement>("[data-parallax]");

@@ -43,6 +43,9 @@ const HERO_VIDEO = "/hero/schend-hero.mp4";
 // IntersectionObserver+JS) — reine Bandbreiten-Einsparung fuers Abspielen.
 const HERO_VIDEO_WEBM = "/hero/schend-hero.webm";
 const HERO_POSTER = "/hero/schend-hero-poster.webp";
+const HERO_POSTER_HOCH = "/hero/schend-hero-poster-hoch.webp";
+const HOCH_MEDIA = "(max-width: 767px) and (max-aspect-ratio: 3/4)";
+const VOLL_MEDIA = "(min-width: 768px), (min-aspect-ratio: 3/4)";
 
 const FOOD_PHOTOS = [
   "/marquee/food-0.jpg",
@@ -214,12 +217,21 @@ const dotIds = ["top", "rooms", "restaurant", "pakete", "reviews", "location"];
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(hotelGraph)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqGraph)} />
-  <link rel="preload" as="image" href={HERO_POSTER} type="image/webp" fetchpriority="high" slot="head" />
+  {/* Hochformat-Ausschnitt fürs Handy (13.11.2026): Das Video zeigt im Hochformat
+      nur die Mitte des 1280er-Posters — 480 px Mitte genügen, 31 statt 76 KB.
+      Ab 3:4 oder 768 px Breite bleibt es beim vollen Poster. */}
+  <link rel="preload" as="image" href={HERO_POSTER_HOCH} type="image/webp" fetchpriority="high" media={HOCH_MEDIA} slot="head" />
+  <link rel="preload" as="image" href={HERO_POSTER} type="image/webp" fetchpriority="high" media={VOLL_MEDIA} slot="head" />
 
   {/* HERO */}
   <section id="top" class="relative h-[100vh] min-h-[640px] max-h-[1100px] overflow-hidden">
     <div data-hero-bg aria-hidden="true" class="absolute inset-0 will-change-transform" style="transform: scale(1.22)">
-      <video data-hero-video class="absolute inset-0 w-full h-full object-cover" poster={HERO_POSTER} muted loop playsinline preload="none" aria-hidden="true" disablepictureinpicture disableremoteplayback>
+      <picture>
+        <source media={VOLL_MEDIA} srcset={HERO_POSTER} type="image/webp" />
+        <img src={HERO_POSTER_HOCH} alt="" width="480" height="720" fetchpriority="high" class="absolute inset-0 w-full h-full object-cover" />
+      </picture>
+      {/* Kein poster-Attribut mehr: es lädt immer das volle Bild. Das Standbild liefert das <picture> darunter. */}
+      <video data-hero-video class="absolute inset-0 w-full h-full object-cover max-md:hidden" muted loop playsinline preload="none" aria-hidden="true" disablepictureinpicture disableremoteplayback>
         <source src={HERO_VIDEO_WEBM} type="video/webm" />
         <source src={HERO_VIDEO} type="video/mp4" />
       </video>
