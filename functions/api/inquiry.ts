@@ -249,6 +249,7 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      signal: AbortSignal.timeout(15000), // Tempo-32 Nr. 12: Resend hängt nie endlos
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.RESEND_API_KEY}` },
       body: JSON.stringify({ from, to: [to], reply_to: email, subject, html, text, tags: [{ name: "type", value: "inquiry" }] }),
     });
@@ -260,6 +261,7 @@ export const onRequestPost = async (context: { request: Request; env: Env }): Pr
       try {
         const cr = await fetch("https://api.resend.com/emails", {
           method: "POST",
+          signal: AbortSignal.timeout(15000), // Tempo-32 Nr. 12: Resend hängt nie endlos
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.RESEND_API_KEY}` },
           body: JSON.stringify({ from, to: [email], reply_to: "info@landhaus-schend.de", subject: guestSubject, html: guestHtml, text: guestText, tags: [{ name: "type", value: "inquiry_copy" }] }),
         });
