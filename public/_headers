@@ -42,8 +42,9 @@
 # vorhalten → Gast sah nach einem Deploy bis zu 5 min die alte Seite (alter Titel,
 # alte Copy, altes Bild), F5 brachte die neue. Mit max-age=0 prüft der Browser bei
 # JEDEM Aufruf nach (winziges 304 bei unverändertem HTML) → nie wieder Alt/Neu-Sprung.
+# Cache-Control für HTML setzt Cloudflare Pages selbst (public, max-age=0, must-revalidate) —
+# hier gesetzt, hing es sich an die Jahres-Caches oben an (03.12.2026).
 /*
-  Cache-Control: public, max-age=0, must-revalidate
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
