@@ -899,6 +899,6 @@ html.a11y-reduced-motion *::after {
   scroll-behavior: auto !important;
 }
 
-/* Signatur »CONEXA DIGITAL« in unserer Markenschrift Copacro (wie conexadigital.eu, Eugen 27.11.) */
-@font-face { font-family: 'Copacro'; src: url('/fonts/copacro.woff2') format('woff2'); font-display: swap; }
-.conexa-marke { font-family: 'Copacro', sans-serif; font-size: 0.95em; letter-spacing: 0.08em; }
+/* Markenschrift »Conexa« für den Schriftzug Conexa Digital in der Fußzeile (Regel Eugen). Schräg gezeichnet, nicht entschrägen. */
+@font-face { font-family: "Conexa"; src: url("/fonts/conexa.woff2") format("woff2"); font-display: swap; }
+.conexa-schrift { font-family: "Conexa", var(--font-display, serif); font-size: 0.88em; letter-spacing: 0; text-transform: none; }
