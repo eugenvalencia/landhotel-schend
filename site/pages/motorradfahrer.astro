@@ -1,0 +1,65 @@
+---
+// ENTWURF (04.12.2026), Zweig motorrad-seite — nicht freigegeben, nicht ausgerollt.
+// Nur Deutsch. Inhalt nur aus bestehenden Seiten (FAQ, motorradtouren-eifel) und der
+// Ideen-Seite vom 03.12.2026 (M2). Bewusst KEINE Zahl Maschinen, keine Termine,
+// kein Club-Rabatt, keine Hof-Fotos (Kundenmaterial fehlt).
+import TextPage from "../layouts/TextPage.astro";
+import { ORIGIN } from "../lib/site";
+import { breadcrumbLd, homeCrumb } from "../lib/schema";
+
+const breadcrumb = breadcrumbLd(ORIGIN, "de", [homeCrumb("de"), { name: "Motorradfahrer", path: "/motorradfahrer" }]);
+---
+
+<TextPage
+  title="Motorradfahrer und Motorradclubs im Landhaus Schend, Vulkaneifel"
+  description="Ihre ganze Gruppe parkt gemeinsam auf dem Hof des Landhaus Schend in Immerath. Kostenlose Motorrad-Stellplätze, kurvige Eifelstraßen vor der Tür."
+  canonicalPath="/motorradfahrer"
+  localized={false}
+  eyebrow="Motorrad"
+  heading="Motorradfahrer im Landhaus Schend"
+  heroImg="/region/motorradtouren-kelberg.jpg"
+  heroAlt="Geschwungene Landstraße durch die Wiesen bei Kelberg, dahinter der Ort und die Hohe Acht"
+  heroCredit={{ autor: "Walter Koch, Bildausschnitt", lizenz: "CC BY-SA 2.0 DE", lizenzUrl: "https://creativecommons.org/licenses/by-sa/2.0/de/deed.de", quelle: "https://commons.wikimedia.org/wiki/File:Kelberg_eifel.jpg" }}
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumb)} />
+
+  <section>
+    <h2>Die ganze Gruppe steht zusammen</h2>
+    <p>
+      Bei uns parken Motorradgruppen gemeinsam auf dem Hof. Die Gruppe kommt an und
+      stellt die Motorräder zusammen im Hof ab. Der Stellplatz
+      kostet nichts. Genau deshalb kommen schon heute viele Clubs zu uns.
+    </p>
+  </section>
+
+
+  <section>
+    <h2>Anreisen mit mehreren Maschinen</h2>
+    <p>
+      Wenn Sie mit mehreren Fahrzeugen kommen, sagen Sie uns vorab gern Bescheid. Nennen Sie in der Anfrage die Größe der Gruppe
+      und die ungefähre Zahl der Maschinen, dann können wir den Hof entsprechend planen.
+    </p>
+  </section>
+
+  <section>
+    <h2>Straßen vor der Tür</h2>
+    <p>
+      Das Landhaus Schend liegt in Immerath mitten in der Vulkaneifel. Der Nürburgring ist in
+      rund 30 Fahrminuten erreichbar, die Mosel, die Hocheifel und die Gerolsteiner Dolomiten
+      liegen in Tagesreichweite. Vier Tagestouren ab Haus mit Streckenlängen finden Sie auf
+      unserer Seite
+      <a href="/motorradtouren-eifel/">Motorradtouren in der Eifel</a>.
+    </p>
+  </section>
+
+
+
+  <section>
+    <h2>Anfragen</h2>
+    <p>
+      Schreiben Sie uns über die <a href="/anfrage/">Anfrage</a> oder rufen Sie an unter
+      <a href="tel:+496573306">+49 6573 306</a>. Wir antworten persönlich, mit Verfügbarkeit
+      und Endpreis. Alle Angebote stehen auf der <a href="/pakete/">Pakete-Übersicht</a>.
+    </p>
+  </section>
+</TextPage>
