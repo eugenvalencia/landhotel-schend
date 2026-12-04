@@ -95,6 +95,7 @@ const QUELLE = [
   [/\/maare-mosel-radweg\/?$/, ["site/pages/maare-mosel-radweg.astro"]],
   [/\/wandern-maare-vulkaneifel\/?$/, ["site/pages/wandern-maare-vulkaneifel.astro"]],
   [/\/motorradtouren-eifel\/?$/, ["site/pages/motorradtouren-eifel.astro"]],
+  [/\/nl\/motorradfahrer\/?$/, ["site/pages/nl/motorradfahrer.astro"]],
   [/\/motorradfahrer\/?$/, ["site/pages/motorradfahrer.astro"]],
   [/\/nl\/vakantie-vulkaaneifel\/?$/, ["site/pages/nl/vakantie-vulkaaneifel.astro"]],
 ];

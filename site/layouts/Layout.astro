@@ -53,6 +53,9 @@ interface Props {
   // false = Seite existiert nur auf Deutsch (Rechtstexte, 404): kein hreflang,
   // Sprach-Umschalter führt auf die jeweilige Sprach-Startseite statt ins Leere.
   localized?: boolean;
+  // Einsprachige Seite mit genau einer Übersetzung (z. B. /motorradfahrer ↔ /nl/motorradfahrer):
+  // explizite hreflang-Paare statt der vier-Sprachen-Ableitung.
+  alternateLinks?: { hreflang: string; href: string }[];
 }
 
 const {
@@ -67,6 +70,7 @@ const {
   noindex = false,
   lang = "de",
   localized = true,
+  alternateLinks,
 } = Astro.props;
 
 const fullTitle = title
@@ -93,7 +97,7 @@ const robots = noindex
 
 // Voll-reziproke hreflang-Alternates aus dem (sprach-neutralen) canonicalPath.
 // Nur für mehrsprachige Seiten — Deutsch-only-Seiten (Rechtstexte/404) bekommen keine.
-const alternates = localized ? hreflangAlternates(ORIGIN, canonicalPath) : [];
+const alternates = alternateLinks ?? (localized ? hreflangAlternates(ORIGIN, canonicalPath) : []);
 
 // og:locale spiegelt die Seitensprache; og:locale:alternate listet die übrigen
 // (nur bei mehrsprachigen Seiten — Deutsch-only-Texte bleiben de_DE ohne Alternates).

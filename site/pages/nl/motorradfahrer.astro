@@ -1,0 +1,83 @@
+---
+// Nederlandse versie van /motorradfahrer (04.12.2026), tekst door Eugen vrijgegeven.
+// Alleen DE ↔ NL: expliciete hreflang-paren i.p.v. de vier-talen-afleiding.
+import TextPage from "../../layouts/TextPage.astro";
+import { ORIGIN } from "../../lib/site";
+import { breadcrumbLd } from "../../lib/schema";
+
+// `breadcrumbLd` zet het taalprefix zelf (path zonder /nl), `canonicalPath` niet.
+const breadcrumb = breadcrumbLd(ORIGIN, "nl", [{ name: "Home", path: "/" }, { name: "Motorrijders", path: "/motorradfahrer" }]);
+---
+
+<TextPage
+  title="Motorrijders en motorclubs in Landhaus Schend, Vulkaneifel"
+  description="Motorclubs zijn in Landhaus Schend in Immerath van harte welkom: plaats voor de hele groep op het erf, kamers om uit te slapen en mooie Eifelroutes direct voor de deur."
+  canonicalPath="/nl/motorradfahrer"
+  localized={false}
+  lang="nl"
+  alternateLinks={[{ hreflang: "de", href: `${ORIGIN}/motorradfahrer/` }, { hreflang: "nl", href: `${ORIGIN}/nl/motorradfahrer/` }, { hreflang: "x-default", href: `${ORIGIN}/motorradfahrer/` }]}
+  eyebrow="Motor"
+  heading="Motorrijders in Landhaus Schend"
+  heroImg="/region/motorradtouren-kelberg.jpg"
+  heroAlt="Kronkelende landweg door de weilanden bij Kelberg, daarachter het dorp en de Hohe Acht"
+  heroCredit={{ autor: "Walter Koch, Bildausschnitt", lizenz: "CC BY-SA 2.0 DE", lizenzUrl: "https://creativecommons.org/licenses/by-sa/2.0/de/deed.de", quelle: "https://commons.wikimedia.org/wiki/File:Kelberg_eifel.jpg" }}
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumb)} />
+
+  <section>
+    <h2>Clubs voelen zich bij ons thuis</h2>
+    <p>
+      Motorclubs komen regelmatig bij ons. En dat niet pas sinds gisteren. Wij zijn elke keer
+      blij als een groep het erf op rolt, de helmen afzet en eerst eens rustig aankomt.
+    </p>
+  </section>
+
+  <section>
+    <h2>Plaats voor de hele groep</h2>
+    <p>
+      Op ons erf is plaats voor 10 tot 20 motoren, zodat alle machines bij elkaar staan.
+      Niemand hoeft een parkeerplek in de naastgelegen straat te zoeken. Gratis parkeren op het
+      erf: de stallingsplaats kost niets.
+    </p>
+  </section>
+
+  <section>
+    <h2>Uitslapen na een dag rijden</h2>
+    <p>
+      Na een lange dag op de Eifelwegen wachten een avondeten uit de Eifelse landkeuken en een
+      kamer waar u lekker uitslaapt. 's Ochtends is er ontbijt van het buffet en dan gaat u weer
+      op pad.
+    </p>
+  </section>
+
+  <section>
+    <h2>Bochten voor de deur</h2>
+    <p>
+      Landhaus Schend ligt in Immerath, midden in de Vulkaneifel. De Nürburgring is in ongeveer
+      30 minuten rijden bereikbaar; de Moezel, de Hoge Eifel en de Dolomieten van Gerolstein
+      liggen binnen dagbereik. Vier dagroutes vanaf het huis, met afstanden, vindt u op onze
+      pagina
+      <a href="/motorradtouren-eifel/">Motorradtouren in der Eifel</a> (in het Duits).
+    </p>
+  </section>
+
+  <section>
+    <h2>Sterren zijn er 's nachts boven de Eifel</h2>
+    <p>
+      Aan onze muur hangen geen officiële sterren. De mooiste ziet u toch 's nachts boven de
+      Vulkaneifel. Bij ons telt iets anders: u wordt persoonlijk ontvangen, huiselijk en
+      vriendelijk, zoals u dat na een dag in het zadel wenst.
+    </p>
+  </section>
+
+  <section>
+    <h2>Aanvragen</h2>
+    <p>
+      Laat ons weten met hoeveel mensen en motoren u komt, dan staat alles klaar wanneer de
+      groep aankomt. Schrijf ons via het <a href="/nl/anfrage/">aanvraagformulier</a> of bel
+      naar <a href="tel:+496573306">+49 6573 306</a>. Wij antwoorden persoonlijk, met
+      beschikbaarheid en eindprijs. Alle aanbiedingen staan op het
+      <a href="/nl/pakete/">overzicht van arrangementen</a>.
+    </p>
+  </section>
+</TextPage>
